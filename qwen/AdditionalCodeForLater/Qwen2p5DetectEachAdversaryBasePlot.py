@@ -159,7 +159,7 @@ def main():
 
     #DetProMin = np.load(f"qwen/allProbMaxes/ProbMins_{attackMode}_attck_type_{attck_type}_epsilon_{epsilon}_thickEpsilon_{thickEpsilon}_NumattackSamples_{attackSample}_detectionThreshold_{detectionThreshold}_ignoreThreshold_{ignoreThreshold}.npy")
 
-    NumTimesYouHitTheMarkPerSample = np.load(f"qwen/allProbMaxes/ChancesYouHit_{attackMode}_attck_type_{attck_type}_epsilon_{epsilon}_thickEpsilon_{thickEpsilon}_NumattackSamples_{attackSample}_detectionThreshold_{detectionThreshold}.npy")
+    NumTimesYouHitTheMarkPerSample = np.load(f"qwen/allBaseProbMaxes/ChancesYouHit_{attackMode}_attck_type_{attck_type}_epsilon_{epsilon}_thickEpsilon_{thickEpsilon}_NumattackSamples_{attackSample}_detectionThreshold_{detectionThreshold}.npy")
 
     NumSamples = 168
 
@@ -171,7 +171,7 @@ def main():
     #print("Hit Mark : NunTruePositives 1", NunTruePositives)
 
 
-    probsAllSamplesAlllayerArray = np.load(f"qwen/allProbMaxes/PerSampleLayerStakedHits_{attackMode}_attck_type_{attck_type}_epsilon_{epsilon}_thickEpsilon_{thickEpsilon}_NumattackSamples_{attackSample}_detectionThreshold_{detectionThreshold}.npy")
+    probsAllSamplesAlllayerArray = np.load(f"qwen/allBaseProbMaxes/PerSampleLayerStakedHits_{attackMode}_attck_type_{attck_type}_epsilon_{epsilon}_thickEpsilon_{thickEpsilon}_NumattackSamples_{attackSample}_detectionThreshold_{detectionThreshold}.npy")
 
     print("probsAllSamplesAlllayerArray.shape", probsAllSamplesAlllayerArray.shape)
 
