@@ -1243,7 +1243,9 @@ def main():
         # inside adam_attack_original_space (x_orig01 +/- epsilon) applies to
         # whatever delta is passed in, so this receives the exact same L_inf
         # bound treatment as best_delta.
-        weak_delta = torch.randn_like(best_delta) * epsilon
+        #weak_delta = torch.randn_like(best_delta) * epsilon
+        weak_delta = (best_delta.flatten()[torch.randperm(best_delta.numel(), device=device)] * (torch.randint(0, 2, (best_delta.numel(),), device=device) * 2 - 1)).view_as(best_delta)
+
         #print("weak_delta.max()", weak_delta.max())
         #print("weak_delta.min()", weak_delta.min())
         x_adv01, best_pert, RightSingularInputAlignmentAgainstAdversary, FlattenedAlignmentDistributionsAdversary = adam_attack_original_space(

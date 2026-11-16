@@ -2,7 +2,7 @@
 
 '''
 
-export CUDA_VISIBLE_DEVICES=3
+export CUDA_VISIBLE_DEVICES=0
 conda deactivate
 cd spectralShift/
 conda activate vlmAttack
@@ -1223,15 +1223,24 @@ def main():
     PostAttackAlignments = []
     PreAttackAlignments = []
     AlignmnetIncreases = []
-    NumSamplesConsidered = 39
+    NumSamplesConsidered = 101
     AggregationOverFlattenedAlignmentDistributionsOriginal = []
     AggregationFlattenedAlignmentDistributionsAdversary = []
     for attackSample in range(1,NumSamplesConsidered):
+    #for attackSample in range(39,41):
         #attackSample = 1
         # MODIFIED vs Gemma: same dataset directory / filename convention
         # used by qwen/QwenUntargeted_BSA_inference.py, so we load the exact
         # same original images the perturbations were trained against.
-        IMAGE_PATH = f"../interpretAttacks/llava_attack/dataSamplesForQuant/{attackSample}.JPEG"
+        #IMAGE_PATH = f"../interpretAttacks/llava_attack/dataSamplesForQuant/{attackSample}.JPEG"
+
+        if attackSample == 39 or attackSample == 58:
+            #IMAGE_PATH = f"llava_attack/dataSamplesForQuant/{attackSample}s.JPEG"        
+            IMAGE_PATH = f"../interpretAttacks/llava_attack/dataSamplesForQuant/{attackSample}s.JPEG"
+        else:
+            #IMAGE_PATH = f"llava_attack/dataSamplesForQuant/{attackSample}.JPEG"
+            IMAGE_PATH = f"../interpretAttacks/llava_attack/dataSamplesForQuant/{attackSample}.JPEG"
+
 
 
         pil = Image.open(IMAGE_PATH).convert("RGB")
@@ -1263,16 +1272,18 @@ def main():
         )
 
         best_delta = torch.load(adv_noise_path, map_location=device).to(device=device, dtype=x_orig01.dtype)
-        print("best_delta.max()", best_delta.max())
-        print("best_delta.min()", best_delta.min())
+        
+        #print("best_delta.max()", best_delta.max())
+        #print("best_delta.min()", best_delta.min())
         # MODIFIED: build a "weak adversary" - gaussian noise scaled to the same
         # L_inf epsilon bound as the trained ("strong") adversary. The clamping
         # inside adam_attack_original_space (x_orig01 +/- epsilon) applies to
         # whatever delta is passed in, so this receives the exact same L_inf
         # bound treatment as best_delta.
-        weak_delta = torch.randn_like(best_delta) * epsilon
-        print("weak_delta.max()", weak_delta.max())
-        print("weak_delta.min()", weak_delta.min())
+        #weak_delta = torch.randn_like(best_delta) * epsilon
+        weak_delta = (best_delta.flatten()[torch.randperm(best_delta.numel(), device=device)] * (torch.randint(0, 2, (best_delta.numel(),), device=device) * 2 - 1)).view_as(best_delta)
+        #print("weak_delta.max()", weak_delta.max())
+        #print("weak_delta.min()", weak_delta.min())
         x_adv01, best_pert, RightSingularInputAlignmentAgainstAdversary, FlattenedAlignmentDistributionsAdversary = adam_attack_original_space(
             model=model,
             processor=processor,
