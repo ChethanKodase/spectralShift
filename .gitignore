@@ -46,3 +46,6 @@ sharegpt/allProbMaxes/
 sharegpt/share4v/
 gemma_attack/allBaseProbMaxes/
 qwen/allBaseProbMaxes/
+qwen/OverlapDistancesAvgPaperReady/
+qwen/OverlapDistancesAvgStdBandsNormalizedPaperReady/
+qwen/OverlapDistancesAvgStdBandsPaperReady/
