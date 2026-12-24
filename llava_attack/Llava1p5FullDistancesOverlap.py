@@ -675,7 +675,8 @@ def main():
         print(f"[sample {attackSample}] best_delta.max()", best_delta.max().item(), "best_delta.min()", best_delta.min().item())
 
         # weak adversary: gaussian noise, same L_inf bound (clamped inside the pass)
-        weak_delta = torch.randn_like(best_delta) * epsilon
+        #weak_delta = torch.randn_like(best_delta) * epsilon
+        weak_delta = (best_delta.flatten()[torch.randperm(best_delta.numel(), device=device)] * (torch.randint(0, 2, (best_delta.numel(),), device=device) * 2 - 1)).view_as(best_delta)
         print(f"[sample {attackSample}] weak_delta.max()", weak_delta.max().item(), "weak_delta.min()", weak_delta.min().item())
 
         common = dict(
