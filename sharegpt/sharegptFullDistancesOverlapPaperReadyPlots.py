@@ -2,26 +2,28 @@
 
 '''
 
-export CUDA_VISIBLE_DEVICES=0
+export CUDA_VISIBLE_DEVICES=2
 conda deactivate
 cd spectralShift/
 conda activate share4v
 for StudyLayer in $(seq 0 31); do
     python sharegpt/sharegptFullDistancesOverlapPaperReadyPlots.py --attck_type bsa --desired_norm_l_inf 0.005 --learningRate 0.001 --num_steps 1000 --AttackStartLayer 0 --numLayerstAtAtime 1 --VisionLayerTrack 0 --LanLayerTrack $StudyLayer --kthSingVec -10 --attackMode lan
 done
-
-
-
-
-
-export CUDA_VISIBLE_DEVICES=3
-conda deactivate
-cd spectralShift/
-conda activate share4v
 for StudyLayer in $(seq 0 23); do
     python sharegpt/sharegptFullDistancesOverlapPaperReadyPlots.py --attck_type bsa --desired_norm_l_inf 0.005 --learningRate 0.001 --num_steps 1000 --AttackStartLayer 0 --numLayerstAtAtime 1 --VisionLayerTrack $StudyLayer --LanLayerTrack 0 --kthSingVec 10 --attackMode vis
 done
-
+for StudyLayer in $(seq 0 31); do
+    python sharegpt/sharegptFullDistancesOverlapPaperReadyPlots.py --attck_type ega --desired_norm_l_inf 0.005 --learningRate 0.001 --num_steps 1000 --AttackStartLayer 0 --numLayerstAtAtime 1 --VisionLayerTrack 0 --LanLayerTrack $StudyLayer --kthSingVec -10 --attackMode lan
+done
+for StudyLayer in $(seq 0 23); do
+    python sharegpt/sharegptFullDistancesOverlapPaperReadyPlots.py --attck_type ega --desired_norm_l_inf 0.005 --learningRate 0.001 --num_steps 1000 --AttackStartLayer 0 --numLayerstAtAtime 1 --VisionLayerTrack $StudyLayer --LanLayerTrack 0 --kthSingVec 10 --attackMode vis
+done
+for StudyLayer in $(seq 0 31); do
+    python sharegpt/sharegptFullDistancesOverlapPaperReadyPlots.py --attck_type nllm --desired_norm_l_inf 0.005 --learningRate 0.001 --num_steps 1000 --AttackStartLayer 0 --numLayerstAtAtime 1 --VisionLayerTrack 0 --LanLayerTrack $StudyLayer --kthSingVec -10 --attackMode lan
+done
+for StudyLayer in $(seq 0 23); do
+    python sharegpt/sharegptFullDistancesOverlapPaperReadyPlots.py --attck_type nllm --desired_norm_l_inf 0.005 --learningRate 0.001 --num_steps 1000 --AttackStartLayer 0 --numLayerstAtAtime 1 --VisionLayerTrack $StudyLayer --LanLayerTrack 0 --kthSingVec 10 --attackMode vis
+done
 '''
 
 
@@ -1228,16 +1230,34 @@ def main():
         # MODIFIED vs Qwen: load the SAME perturbation naming convention used
         # by sharegpt/sharegptAttackBSA.py (includes AttackStartLayer and
         # numLayerstAtAtime in the file name).
-        adv_noise_path = (
-            f"{ATTACK_ROOT}/outputsStorage/advOutputs/{attackSample}/"
-            f"adv_ORIG_attackType_{attck_type}_lr_{lr}_eps_{epsilon}_"
-            f"AttackStartLayer_{AttackStartLayer}_numLayerstAtAtime_{numLayerstAtAtime}_"
-            f"num_steps_{num_steps}_.pt"
-        )
+        if attck_type=="bsa":
+            adv_noise_path = (
+                f"{ATTACK_ROOT}/outputsStorage/advOutputs/{attackSample}/"
+                f"adv_ORIG_attackType_{attck_type}_lr_{lr}_eps_{epsilon}_"
+                f"AttackStartLayer_{AttackStartLayer}_numLayerstAtAtime_{numLayerstAtAtime}_"
+                f"num_steps_{num_steps}_.pt"
+            )
+
+        if attck_type=="ega":
+            ega_ratio = 0.2
+            adv_noise_path = (
+                f"{ATTACK_ROOT}/outputsStorage/advOutputs/{attackSample}/"
+                f"adv_ORIG_attackType_{attck_type}"
+                f"_lr_{lr}_eps_{epsilon}"
+                f"_num_steps_{num_steps}"
+                f"_ratio_{ega_ratio}.pt"
+            )
+        if attck_type=="nllm":
+            adv_noise_path = (
+                f"{ATTACK_ROOT}/outputsStorage/advOutputs/{attackSample}/"
+                f"adv_ORIG_attackType_{attck_type}"
+                f"_lr_{lr}_eps_{epsilon}"
+                f"_num_steps_{num_steps}_.pt"
+            )
 
         best_delta = torch.load(adv_noise_path, map_location=device).to(device=device, dtype=x_orig01.dtype)
-        print("best_delta.max()", best_delta.max())
-        print("best_delta.min()", best_delta.min())
+        #print("best_delta.max()", best_delta.max())
+        #print("best_delta.min()", best_delta.min())
         # MODIFIED: build a "weak adversary" - gaussian noise scaled to the same
         # L_inf epsilon bound as the trained ("strong") adversary. The clamping
         # inside adam_attack_original_space (x_orig01 +/- epsilon) applies to
@@ -1477,7 +1497,7 @@ def main():
                   handlelength=1.4, columnspacing=1.2, borderaxespad=0.1)
 
     def _save_fig(fig, subdir, stem):
-        out_dir = os.path.join(PAPER_ROOT, f"{subdir}PaperReady")
+        out_dir = os.path.join(PAPER_ROOT, f"{subdir}PaperReady_{attck_type}")
         os.makedirs(out_dir, exist_ok=True)
         for ext in ("pdf", "png"):
             path = os.path.join(out_dir, f"{stem}.{ext}")

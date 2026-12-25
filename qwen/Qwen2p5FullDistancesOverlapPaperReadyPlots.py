@@ -10,19 +10,22 @@ export PYTHONNOUSERSITE=1
 for StudyLayer in $(seq 0 27); do
     python qwen/Qwen2p5FullDistancesOverlapPaperReadyPlots.py --attck_type bsa --desired_norm_l_inf 0.005 --learningRate 0.001 --num_steps 1000 --AttackStartLayer 0 --numLayerstAtAtime 1 --VisionLayerTrack 0 --LanLayerTrack $StudyLayer --kthSingVec -10 --attackMode lan
 done
-
-
-
-
-
-export CUDA_VISIBLE_DEVICES=3
-conda deactivate
-cd spectralShift/
-conda activate vlmAttack
-export PYTHONNOUSERSITE=1
 for StudyLayer in $(seq 0 31); do
     python qwen/Qwen2p5FullDistancesOverlapPaperReadyPlots.py --attck_type bsa --desired_norm_l_inf 0.005 --learningRate 0.001 --num_steps 1000 --AttackStartLayer 0 --numLayerstAtAtime 1 --VisionLayerTrack $StudyLayer --LanLayerTrack 0 --kthSingVec 10 --attackMode vis
 done
+for StudyLayer in $(seq 0 27); do
+    python qwen/Qwen2p5FullDistancesOverlapPaperReadyPlots.py --attck_type ega --desired_norm_l_inf 0.005 --learningRate 0.001 --num_steps 1000 --AttackStartLayer 0 --numLayerstAtAtime 1 --VisionLayerTrack 0 --LanLayerTrack $StudyLayer --kthSingVec -10 --attackMode lan
+done
+for StudyLayer in $(seq 0 31); do
+    python qwen/Qwen2p5FullDistancesOverlapPaperReadyPlots.py --attck_type ega --desired_norm_l_inf 0.005 --learningRate 0.001 --num_steps 1000 --AttackStartLayer 0 --numLayerstAtAtime 1 --VisionLayerTrack $StudyLayer --LanLayerTrack 0 --kthSingVec 10 --attackMode vis
+done
+for StudyLayer in $(seq 0 27); do
+    python qwen/Qwen2p5FullDistancesOverlapPaperReadyPlots.py --attck_type nllm --desired_norm_l_inf 0.005 --learningRate 0.001 --num_steps 1000 --AttackStartLayer 0 --numLayerstAtAtime 1 --VisionLayerTrack 0 --LanLayerTrack $StudyLayer --kthSingVec -10 --attackMode lan
+done
+for StudyLayer in $(seq 0 31); do
+    python qwen/Qwen2p5FullDistancesOverlapPaperReadyPlots.py --attck_type nllm --desired_norm_l_inf 0.005 --learningRate 0.001 --num_steps 1000 --AttackStartLayer 0 --numLayerstAtAtime 1 --VisionLayerTrack $StudyLayer --LanLayerTrack 0 --kthSingVec 10 --attackMode vis
+done
+
 
 '''
 
@@ -1266,10 +1269,22 @@ def main():
         # filename (towardsNull/whichMLP/balancingAlpha) that has no Qwen
         # counterpart -- the Qwen BSA trainer (qwen/QwenUntargeted_BSA.py)
         # never produced files with that naming scheme.
-        adv_noise_path = (
-            f"../interpretAttacks/qwen/outputsStorageImagenet/advOutputs/{attackSample}/"
-            f"adv_ORIG_attackType_{attck_type}_lr_{lr}_eps_{epsilon}_num_steps_{num_steps}_.pt"
-        )
+        if attck_type == "bsa":
+            adv_noise_path = (
+                f"../interpretAttacks/qwen/outputsStorageImagenet/advOutputs/{attackSample}/"
+                f"adv_ORIG_attackType_{attck_type}_lr_{lr}_eps_{epsilon}_num_steps_{num_steps}_.pt"
+            )
+        if attck_type == "ega":
+            ega_ratio = 0.2
+            adv_noise_path = (
+                f"../interpretAttacks/qwen/outputsStorageImagenet/advOutputs/{attackSample}/"
+                f"adv_ORIG_attackType_{attck_type}_lr_{lr}_eps_{epsilon}_num_steps_{num_steps}_ratio_{ega_ratio}.pt"
+            )
+        if attck_type == "nllm":
+            adv_noise_path = (
+                f"../interpretAttacks/qwen/outputsStorageImagenet/advOutputs/{attackSample}/"
+                f"adv_ORIG_attackType_{attck_type}_lr_{lr}_eps_{epsilon}_num_steps_{num_steps}_.pt"
+            )
 
         best_delta = torch.load(adv_noise_path, map_location=device).to(device=device, dtype=x_orig01.dtype)
         
@@ -1510,7 +1525,7 @@ def main():
                   handlelength=1.4, columnspacing=1.2, borderaxespad=0.1)
 
     def _save_fig(fig, subdir, stem):
-        out_dir = os.path.join(PAPER_ROOT, f"{subdir}PaperReady")
+        out_dir = os.path.join(PAPER_ROOT, f"{subdir}PaperReady_{attck_type}")
         os.makedirs(out_dir, exist_ok=True)
         for ext in ("pdf", "png"):
             path = os.path.join(out_dir, f"{stem}.{ext}")
